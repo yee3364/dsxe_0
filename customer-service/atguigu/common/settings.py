@@ -17,10 +17,10 @@ class Settings(BaseSettings):
     ],description='cors origin list')
 
     conversation_idle_timeout_minutes:int=Field(30,description='out of time')
-    message_merge_delay_ms:int=Field(800,description='消息防抖时间窗口')
+    message_merge_delay_ms:int=Field(800,description='消息防抖时间窗口，收集轮次持续的时间')
 
     internal_service_token: str = Field("customer-internal-token", description="服务内部访问令牌")
-    ai_worker_poll_interval_ms: int = Field(100, description="Woker领取Turn时间")
+    ai_worker_poll_interval_ms: int = Field(100, description="Worker领取Turn的间隔时间")
     ai_timeout_seconds: int = Field(30, description="请求AI Service的http超时时间")
     ai_service_url: str = Field("http://127.0.0.1:8002", description="AI Service服务地址")
     ai_worker_max_attempts: int = Field(3, description="当前轮次重试AI Service调用次数")

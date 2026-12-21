@@ -225,10 +225,10 @@ class ChatService:
         :param conversation_id:
         :return:
         """
-        stmt = select(func.max(Message.id).where(
+        stmt = select(func.max(Message.id)).where(
             Message.conversation_id == conversation_id,
             Message.role == MessageRole.USER
-        ))
+        )
 
         return await self._session.scalar(stmt)
 
@@ -241,7 +241,7 @@ class ChatService:
         """
         # 1、构建当前轮次的消息
         # 1.1 定义当前轮消息上限的SQL语句
-        stmt = select(func.max(Message)).where(
+        stmt = select(func.max(Message.id)).where(
             Message.conversation_id == conversation_id,
             Message.role != MessageRole.USER,
             Message.id < claimed_turn.snapshot_message_id
@@ -300,8 +300,7 @@ class ChatService:
         """
         # 1、查询会话
         conversation = await self._session.scalar(
-            select(Conversation).where(Conversation.id == claimed_turn.conversation_id).with_for_update()
-        )
+            select(Conversation).where(Conversation.id == claimed_turn.conversation_id).with_for_update())
 
         # 2、校验插话
         if claimed_turn.snapshot_message_id != await self._get_latest_user_message_id(claimed_turn.conversation_id):
@@ -316,12 +315,12 @@ class ChatService:
 
         # 3、判断是否出现异常
         if error is not None:
-            claimed_turn.status=TurnStatus.FAILED
             if claimed_turn.attempts >= get_settings().ai_worker_max_attempts:
+                claimed_turn.status = TurnStatus.FAILED
                 # 转人工兜底
                 # 1) 初始化工单表记录
                 self.admin_service.create_handoff(conversation,
-                                                  summary=ai_result['AI 服务多次调用异常，系统自动降级转接人工客服'])
+                                                  summary='AI 服务多次调用异常，系统自动降级转接人工客服')
 
                 # 2) 修改会话模式
                 conversation.mode = ConversationMode.QUEUED

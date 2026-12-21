@@ -6,6 +6,7 @@ import httpx
 
 from atguigu.app.services.auth import encode_access_token
 from atguigu.app.services.chat import ChatService
+from atguigu.common.event_loop import run_async
 from atguigu.common.settings import get_settings
 from atguigu.infrastructure.db import session_factory
 
@@ -33,6 +34,7 @@ class AIWorker:
                 # 睡眠时长公式：2**error_count
                 await asyncio.sleep(min(2 ** error_count, 30))
                 # 2、继续
+                logger.exception('AIWorker调用错误')
                 continue
 
             if not claim_turn:
@@ -96,3 +98,9 @@ class AIWorker:
             logger.error(f'会话{payload['conversation_id']}调用AI Service失败：{exc}')
             return None,exc
 
+async def main():
+    await AIWorker().start()
+
+if __name__ == '__main__':
+
+    run_async(main())

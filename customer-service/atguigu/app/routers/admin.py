@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import APIRouter,status
 
 from atguigu.app.depencies import StaffRoleDep, AdminServiceDep, AdminRoleDep
@@ -34,16 +36,16 @@ async def reply_messages_endpoint(handoff_id: str,
                                         ):
     return await admin_service.reply_messages(handoff_id,payload)
 
-@router.post('/handoffs/{handoff_id}/resolved',description='人工客服结束',status_code=status.HTTP_204_NO_CONTENT)
+@router.post('/handoffs/{handoff_id}/resolve',description='人工客服结束',status_code=status.HTTP_204_NO_CONTENT)
 async def resoled_reply_endpoint(handoff_id: str,
                                         _: StaffRoleDep,
                                         admin_service: AdminServiceDep
                                         ):
-    return await admin_service.resoled_reply(handoff_id)
+    return await admin_service.resolved_reply(handoff_id)
 
 @router.get('/admin/metrics',description='查询运营指标')
 async def get_metrics_endpoint(
         _:AdminRoleDep,
         admin_service: AdminServiceDep,
-):
-    admin_service.get_metrics()
+) ->dict[str, Any]:
+    return await admin_service.get_metrics()

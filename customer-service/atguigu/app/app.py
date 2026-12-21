@@ -15,8 +15,8 @@ from atguigu.workers.realtime import RealtimeWorker
 async def lifespan(_: FastAPI):
     # print('资源初始化动作')  # web应用启动之后
     # 启动两个worker
-    asyncio.create_task(AIWorker().start())
-    asyncio.create_task(RealtimeWorker().start())
+    # )asyncio.create_task(AIWorker().start())
+    #     # asyncio.create_task(RealtimeWorker().start()
 
     yield  # 让fastapi处理路由请求
 
@@ -38,4 +38,4 @@ app.include_router(chat.router)
 app.include_router(admin.router)
 app.include_router(realtime.router)
 
-print(get_settings().cors_origins)
+# print(get_settings().cors_origins)

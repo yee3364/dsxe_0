@@ -15,7 +15,7 @@ class AdminService:
 
     def __init__(self, session: AsyncSession):
         self._session = session
-        self._realtime_service = RealtimeService
+        self._realtime_service = RealtimeService(session)
 
     def create_handoff(self, conversation: Conversation, summary: str):
         handoff = Handoff(
@@ -28,7 +28,7 @@ class AdminService:
         self._session.add(handoff)
 
 
-    async def resoled_reply(self,handoff_id: str):
+    async def resolved_reply(self,handoff_id: str):
         """
         客服结束对话：
         1、修改工单状态；
@@ -159,8 +159,6 @@ class AdminService:
         1、会话类指标；
         2、工单类指标
         """
-
-
         return {
             'conversations':await self._get_count(Conversation.id),
             'handoffs':await self._get_count(Handoff.id),
